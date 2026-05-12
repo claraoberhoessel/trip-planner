@@ -15,6 +15,8 @@ Defined in `requirements.txt`:
 Flask==3.0.3
 Werkzeug==3.0.3
 Jinja2==3.1.4
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
 ```
 
 Install: `pip install -r requirements.txt` (or activate `.venv` first).
@@ -25,16 +27,23 @@ Install: `pip install -r requirements.txt` (or activate `.venv` first).
 |---|---|---|---|
 | `SECRET_KEY` | No (Yes for prod) | `"trip-planner-dev-key-2024"` | Flask session signing key. Must be set to a strong random value before any deployment. |
 
+## Environment Variables
+
+| Variable | Required | Default | Notes |
+|---|---|---|---|
+| `SECRET_KEY` | No (Yes for prod) | `"dev-only-change-in-production"` | Flask session signing key. Must be a strong random value before any deployment. |
+| `DATABASE_URL` | No | `sqlite:///wanderly.db` | SQLAlchemy DB URI. DB file created at `instance/wanderly.db`. |
+
 ## Running Locally
 
 ```bash
 # Activate venv
 source .venv/bin/activate
 
-# Run dev server
-python app.py
+# Run dev server (entry point is now run.py, not app.py)
+python3 run.py
 # or
-flask run
+flask --app run run
 ```
 
 App available at `http://localhost:5000`.

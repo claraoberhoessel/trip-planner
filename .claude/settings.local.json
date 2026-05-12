@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls \"/Users/claraoberhoessel/Library/CloudStorage/GoogleDrive-clara.oberhoessel@gmail.com/My Drive/3 - Studium \\(KU & UCL\\)/KU Leuven/KU Leuven Backup/NOVA/Programming/PROJECT/26-02-BookKeeping/backend/src/controllers\" | sort)",
+      "Bash(head -100 \"/Users/claraoberhoessel/Library/CloudStorage/GoogleDrive-clara.oberhoessel@gmail.com/My Drive/3 - Studium \\(KU & UCL\\)/KU Leuven/KU Leuven Backup/NOVA/Programming/PROJECT/26-02-BookKeeping/backend/src/services/abstract/abstract_crud.service.ts\")",
+      "Bash(python3 -m pip install Flask-SQLAlchemy==3.1.1 Flask-Login==0.6.3 -q)"
+    ]
+  }
+}

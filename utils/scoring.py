@@ -16,11 +16,15 @@ def score_destination(dest: dict, answers: dict) -> int:
     """Return 0–100 score for dest given quiz answers."""
     score = 0
 
-    # Travel style match
-    style = answers.get("travel_style", "").lower()
-    if style in dest.get("travel_styles", []):
+    # Travel style match (travel_style is now a list; handle legacy str too)
+    raw_styles = answers.get("travel_style", [])
+    if isinstance(raw_styles, str):
+        raw_styles = [raw_styles]
+    user_styles = {s.lower() for s in raw_styles if s}
+    dest_styles = set(dest.get("travel_styles", []))
+    if user_styles & dest_styles:
         score += WEIGHTS["travel_style"]
-    elif any(style in s for s in dest.get("travel_styles", [])):
+    elif any(us in ds for us in user_styles for ds in dest_styles):
         score += WEIGHTS["travel_style"] * 0.5
 
     # Interests overlap (partial credit per matching tag)
@@ -90,10 +94,14 @@ def popularity_badge(pop_score: int) -> str:
 
 
 def assign_persona(answers: dict) -> str:
-    style = answers.get("travel_style", "").capitalize()
+    raw_styles = answers.get("travel_style", [])
+    if isinstance(raw_styles, str):
+        raw_styles = [raw_styles]
+    styles = {s.lower() for s in raw_styles if s}
+
     budget = answers.get("budget", 1500)
-    pace = answers.get("pace", "balanced").capitalize()
-    interests = answers.get("interests", [])
+    interests = set(answers.get("interests", []))
+    vibes = set(answers.get("vibe", []))
 
     if budget < 800:
         budget_label = "Budget"
@@ -102,16 +110,18 @@ def assign_persona(answers: dict) -> str:
     else:
         budget_label = "Luxury"
 
-    if "museums" in interests or "culture" in style.lower():
+    if "museums" in interests or "culture" in styles:
         interest_label = "Culture-Loving"
-    elif "beaches" in interests or "sunsets" in interests:
+    elif "beaches" in interests or "sunsets" in interests or "beach" in styles:
         interest_label = "Sun-Seeking"
-    elif "hiking" in interests or style.lower() == "nature":
+    elif "hiking" in interests or "skiing" in interests or "nature" in styles or "adventure" in styles:
         interest_label = "Adventure"
-    elif "nightlife" in interests:
+    elif "nightlife" in interests or "party-nightlife" in vibes or "rooftop-bars" in interests:
         interest_label = "Nightlife-Chasing"
-    elif "food tours" in interests or "local markets" in interests:
+    elif "food-tours" in interests or "local-markets" in interests or "foodie-scene" in vibes:
         interest_label = "Foodie"
+    elif "spa-wellness" in interests or "total-relaxation" in vibes:
+        interest_label = "Wellness"
     else:
         interest_label = "Free-Spirited"
 

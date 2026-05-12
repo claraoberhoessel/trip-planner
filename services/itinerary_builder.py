@@ -1,14 +1,10 @@
-"""Generate a day-by-day itinerary for one or multiple destinations."""
+"""Generate a day-by-day itinerary for one or multiple destinations.
 
-import json
+Tries Gemini first; falls back to the template-based builder if the
+API is unavailable or returns an invalid response.
+"""
+
 import os
-
-_DATA_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "destinations.json")
-
-# Generic activity templates by time of day
-_MORNING = ["Explore {attraction}", "Morning visit to {attraction}", "Early walk around {attraction}"]
-_AFTERNOON = ["Head to {attraction}", "Afternoon at {attraction}", "Discover {attraction}"]
-_EVENING = ["Dinner at a local {food} restaurant", "Evening stroll and {food} tasting", "Sunset views near {attraction}"]
 
 _PACKING_ESSENTIALS = [
     "Passport & travel documents",
@@ -32,25 +28,45 @@ _PACKING_BY_STYLE = {
 
 def build_itinerary(answers: dict, destinations: list) -> dict:
     """
-    answers  — quiz answers dict
-    destinations — list of dest dicts (each may have a 'nights' key for multi-city)
-    Returns itinerary dict with days, cost_breakdown, packing_list.
+    answers      — quiz answers dict
+    destinations — list of dest dicts, each may have a 'nights' key
+
+    Returns itinerary dict with days, cost_breakdown, packing_list,
+    destinations, answers, and source ('ai' or 'static').
     """
-    days = answers.get("days", 7)
+    try:
+        from services.gemini_client import get_ai_itinerary, GeminiError
+        ai_data = get_ai_itinerary(answers, destinations)
+        return {
+            **ai_data,
+            "destinations": destinations,
+            "answers": answers,
+            "source": "ai",
+        }
+    except Exception:
+        pass
+
+    # Static fallback — template-based builder
+    return _build_static_itinerary(answers, destinations)
+
+
+def _build_static_itinerary(answers: dict, destinations: list) -> dict:
+    days_total = answers.get("days", 7)
     travellers = answers.get("travellers", 1)
-    budget = answers.get("budget", 1500)
-    style = answers.get("travel_style", "city")
+    style = answers.get("travel_style", [])
+    if isinstance(style, list):
+        style = style[0] if style else "city"
 
     day_plans = []
     day_num = 1
 
     for dest in destinations:
-        nights = dest.get("nights", days)
+        nights = dest.get("nights", days_total)
         attractions = dest.get("main_attractions", ["Local area"])
         food_tag = (dest.get("food_tags") or ["local cuisine"])[0]
 
         for night_idx in range(nights):
-            if day_num > days:
+            if day_num > days_total:
                 break
             attr_a = attractions[night_idx % len(attractions)]
             attr_b = attractions[(night_idx + 1) % len(attractions)]
@@ -66,13 +82,12 @@ def build_itinerary(answers: dict, destinations: list) -> dict:
             })
             day_num += 1
 
-    # Cost breakdown
     primary = destinations[0]
     total_accommodation = sum(
-        d.get("hotel_cost", 100) * d.get("nights", days) for d in destinations
+        d.get("hotel_cost", 100) * d.get("nights", days_total) for d in destinations
     )
-    total_food = sum(d.get("daily_cost", 100) * d.get("nights", days) * 0.4 for d in destinations)
-    total_activities = sum(d.get("daily_cost", 100) * d.get("nights", days) * 0.2 for d in destinations)
+    total_food = sum(d.get("daily_cost", 100) * d.get("nights", days_total) * 0.4 for d in destinations)
+    total_activities = sum(d.get("daily_cost", 100) * d.get("nights", days_total) * 0.2 for d in destinations)
     flight_cost = 150 + primary.get("daily_cost", 100) * 0.5
 
     cost_breakdown = {
@@ -83,7 +98,6 @@ def build_itinerary(answers: dict, destinations: list) -> dict:
         "total": round((flight_cost + total_accommodation + total_food + total_activities) * travellers),
     }
 
-    # Packing list
     packing = list(_PACKING_ESSENTIALS)
     packing.extend(_PACKING_BY_STYLE.get(style.lower(), _PACKING_BY_STYLE["city"]))
 
@@ -93,4 +107,5 @@ def build_itinerary(answers: dict, destinations: list) -> dict:
         "packing_list": packing,
         "destinations": destinations,
         "answers": answers,
+        "source": "static",
     }

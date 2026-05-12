@@ -40,6 +40,28 @@ Quiz step 7 submits food values as hyphenated slugs (e.g. `"street-food"`, `"fin
 Destinations use: `seafood`, `street food`, `local cuisine`, `fine dining`, `vegetarian`
 Quiz submits: `seafood`, `street-food`, `local-cuisine`, `fine-dining`, `vegetarian`
 
+## SQLite Models (added Initiative 2)
+
+### User (`app/models/user.py`)
+```
+id            Integer PK autoincrement
+email         String(256) unique not null  — stored lowercase
+password_hash String(256) not null         — werkzeug pbkdf2 hash
+created_at    DateTime default utcnow
+```
+
+### SavedTrip (`app/models/saved_trip.py`)
+```
+id               Integer PK autoincrement
+user_id          Integer FK user.id not null
+destination_id   String(64) not null        — e.g. "lisbon"
+destination_name String(256) not null       — e.g. "Lisbon, Portugal"
+answers_json     Text not null              — JSON snapshot of session["answers"]
+saved_at         DateTime default utcnow
+```
+
+DB file: `instance/wanderly.db` (auto-created on first run via `db.create_all()`).
+
 ## Dataset Size
 30 destinations as of 2026-05-12. Full list:
 `lisbon, porto, madrid, barcelona, malaga, seville, valencia, paris, amsterdam, brussels, berlin, munich, vienna, prague, budapest, rome, milan, florence, naples, athens, santorini, dubrovnik, split, tallinn, edinburgh, reykjavik, marrakech, istanbul, copenhagen, zurich`

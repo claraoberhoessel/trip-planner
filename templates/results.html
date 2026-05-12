@@ -43,12 +43,29 @@
         </div>
         <span class="font-bold text-sm">Wanderly</span>
       </a>
-      <a href="/quiz?step=1"
-         class="text-sm text-gray-500 hover:text-primary font-medium transition-colors">
-        ← Retake quiz
-      </a>
+      <div class="flex items-center gap-4">
+        <a href="/quiz?step=1" class="text-sm text-gray-500 hover:text-primary font-medium transition-colors">← Retake quiz</a>
+        {% if current_user.is_authenticated %}
+          <a href="/trips" class="text-sm text-gray-500 hover:text-primary font-medium transition-colors">My Trips</a>
+          <a href="/auth/logout" class="text-sm text-gray-500 hover:text-primary font-medium transition-colors">Log out</a>
+        {% else %}
+          <a href="/auth/login" class="text-sm font-semibold text-primary hover:text-primary-dark transition-colors">Log in</a>
+          <a href="/auth/register" class="bg-primary text-white text-sm font-semibold px-4 py-2 rounded-full hover:bg-primary-dark transition-colors">Sign up</a>
+        {% endif %}
+      </div>
     </div>
   </header>
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="max-w-5xl mx-auto px-6 pt-4">
+        {% for category, message in messages %}
+        <div class="bg-primary-light text-primary text-sm font-medium px-4 py-3 rounded-2xl mb-2">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
 
   <main class="max-w-5xl mx-auto px-6 py-12">
 
@@ -136,7 +153,10 @@
           <div class="text-xs text-gray-500 mt-1 font-medium">traveller{% if answers.get('travellers', 1) != 1 %}s{% endif %}</div>
         </div>
         <div class="bg-gray-50 rounded-2xl p-4">
-          <div class="text-2xl font-extrabold text-primary capitalize">{{ answers.get('travel_style', '—') }}</div>
+          <div class="text-lg font-extrabold text-primary capitalize leading-tight">
+            {% set styles = answers.get('travel_style', []) %}
+            {% if styles %}{{ styles | join(', ') }}{% else %}—{% endif %}
+          </div>
           <div class="text-xs text-gray-500 mt-1 font-medium">style</div>
         </div>
       </div>

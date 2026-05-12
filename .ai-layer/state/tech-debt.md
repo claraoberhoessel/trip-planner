@@ -29,10 +29,22 @@ Quiz collects `accommodation` (hostel/hotel/airbnb/luxury) and `group_type` (sol
 The origin city (step 1) is saved to session and displayed in the UI but is not used for actual flight cost estimation or to exclude destinations near the origin. Flight cost is a rough formula based on `daily_cost` only.  
 **Fix:** Either implement distance-based flight cost estimation (using lat/lng + a cost-per-km model), or be transparent in the UI that the flight cost is an approximation independent of origin.
 
+### ~~TD-007~~: Resolved in Initiative 2 — 404/500 error handlers added.
+### ~~TD-006~~: Resolved in Initiative 2 — SECRET_KEY now loaded from env via Config class.
+
 ### TD-006: Hardcoded SECRET_KEY fallback
 **Severity: Low**  
 `app.py:9` falls back to `"trip-planner-dev-key-2024"` if `SECRET_KEY` env var is not set. This is fine for local dev but would be a security issue in any deployed environment.  
 **Fix:** Add a startup assertion that raises if `SECRET_KEY` is the default in a production environment, or document clearly in `deployment.md` that this must be set before deployment.
+
+### TD-008: Flask-Migrate not in place
+**Severity: Low** | Source: REV-002  
+`db.create_all()` is used for schema init. Any future schema change (e.g. adding a column to `User` or `SavedTrip`) requires either dropping the database or a manual migration — there is no migration runner.  
+**Fix:** Add `Flask-Migrate` when the next schema change is needed. Do not add it speculatively.
+
+### TD-009: Login redirect goes to landing, not /results
+**Severity: Low** | Source: REV-002  
+PLAN-002 Step 9 specified that a successful login with no `?next` should redirect to `/results`. The implementation redirects to the landing page (`/`). Accepted deviation — redirecting to `/results` is only useful when quiz answers are in session, which is not guaranteed at login time. Recorded here so the discrepancy is visible.
 
 ### TD-007: No 404 / 500 error pages
 **Severity: Low**  

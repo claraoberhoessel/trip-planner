@@ -4,15 +4,15 @@ These constraints are non-negotiable. Every initiative must respect them.
 
 ## Data & State
 
-1. **No database.** Destination data lives in `data/destinations.json`. Quiz state lives in a Flask server-side session. There is no persistent user data.
-2. **No user accounts.** There is no authentication, registration, or login. The app is fully anonymous.
-3. **Session is the only state channel.** Quiz answers are stored in `session["answers"]` and passed to services as a plain dict. Nothing else carries state between requests.
+1. **SQLite only, one schema.** Destination data lives in `data/destinations.json`. User and trip data lives in `instance/wanderly.db` (SQLite, two tables: `user`, `saved_trip`). No external database server. *(Updated Initiative 2 — previously "No database".)*
+2. **Standard email + password auth only.** One user table, no roles, no tenants, no OAuth, no API keys. *(Updated Initiative 2 — previously "No user accounts".)*
+3. **Session is the primary state channel for quiz answers.** Quiz answers are stored in `session["answers"]` and passed to services as a plain dict. `SavedTrip.answers_json` is a persistence snapshot, not a live state source.
 
 ## Architecture
 
-4. **Two active layers: Controller (`app.py`) → Services (`services/`).** `utils/` holds pure functions with no Flask dependencies. Do not introduce additional layers without an ADR.
-5. **Controllers parse input, call one service, return a response.** No scoring logic, no data loading, no business rules in `app.py`.
-6. **Services have no Flask types.** `services/*.py` must not import `flask.request`, `flask.session`, or `flask.Response`. They receive plain dicts and return plain dicts.
+4. **Blueprint + Service layers. No skipping.** Controllers are Flask Blueprint routes (`app/blueprints/*/routes.py`). They parse input and call one service. Services (`services/`, `app/blueprints/auth/service.py`) contain all business logic and have no Flask HTTP types. `utils/` holds pure functions. *(Updated Initiative 2 — previously referenced `app.py` as the single controller.)*
+5. **Controllers parse input, call one service or one model operation, return a response.** No scoring logic, no data loading beyond session reads, no business rules in route files.
+6. **Services have no Flask HTTP types.** `services/*.py` and `app/blueprints/auth/service.py` must not import `flask.request`, `flask.session`, or `flask.Response`. They receive plain Python types and return plain Python types or ORM objects.
 7. **`utils/scoring.py` is a pure module.** It takes dicts, does math, returns values. No side effects, no I/O.
 
 ## Frontend

@@ -22,83 +22,71 @@
   <style>
     body { font-family: 'Inter', sans-serif; }
 
-    /* Progress bar fill */
-    #progress-fill {
-      transition: width 0.5s cubic-bezier(.4,0,.2,1);
-    }
+    #progress-fill { transition: width 0.5s cubic-bezier(.4,0,.2,1); }
 
-    /* Slider custom style */
     input[type=range] {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 6px;
-      border-radius: 3px;
-      background: #e5e7eb;
-      outline: none;
+      -webkit-appearance: none; appearance: none;
+      height: 6px; border-radius: 3px; background: #e5e7eb; outline: none;
     }
     input[type=range]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #534AB7;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(83,74,183,0.4);
+      -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+      background: #534AB7; cursor: pointer; box-shadow: 0 2px 8px rgba(83,74,183,0.4);
     }
     input[type=range]::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #534AB7;
-      cursor: pointer;
-      border: none;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #534AB7; cursor: pointer; border: none;
     }
 
-    /* Card selections */
     .select-card {
-      cursor: pointer;
-      transition: all 0.15s ease;
-      border: 2px solid #e5e7eb;
+      cursor: pointer; transition: all 0.15s ease; border: 2px solid #e5e7eb;
     }
-    .select-card:hover {
-      border-color: #534AB7;
-      background-color: #ede9ff;
-    }
-    .select-card.selected {
-      border-color: #534AB7;
-      background-color: #ede9ff;
-      color: #534AB7;
-    }
-    .select-card.selected .card-check {
-      opacity: 1;
-    }
+    .select-card:hover { border-color: #534AB7; background-color: #ede9ff; }
+    .select-card.selected { border-color: #534AB7; background-color: #ede9ff; color: #534AB7; }
+    .select-card.selected .card-check { opacity: 1; }
     .card-check { opacity: 0; transition: opacity 0.15s; }
 
-    /* Multi-select tags */
     .tag-pill {
-      cursor: pointer;
-      transition: all 0.15s ease;
-      border: 2px solid #e5e7eb;
-      user-select: none;
+      cursor: pointer; transition: all 0.15s ease;
+      border: 2px solid #e5e7eb; user-select: none;
     }
-    .tag-pill:hover {
-      border-color: #534AB7;
-      color: #534AB7;
+    .tag-pill:hover { border-color: #534AB7; color: #534AB7; }
+    .tag-pill.selected { background-color: #534AB7; border-color: #534AB7; color: white; }
+
+    .month-card {
+      cursor: pointer; transition: all 0.15s ease;
+      border: 2px solid #e5e7eb; border-radius: 16px;
+      padding: 12px 8px; text-align: center; font-weight: 600;
+      font-size: 0.875rem; color: #374151;
     }
-    .tag-pill.selected {
-      background-color: #534AB7;
-      border-color: #534AB7;
-      color: white;
-    }
+    .month-card:hover { border-color: #534AB7; background-color: #ede9ff; color: #534AB7; }
+    .month-card.selected { border-color: #534AB7; background-color: #534AB7; color: white; }
 
     @keyframes slide-in {
       from { opacity: 0; transform: translateX(30px); }
       to   { opacity: 1; transform: translateX(0); }
     }
     .slide-in { animation: slide-in 0.35s ease both; }
+
+    /* Loading overlay */
+    #loading-overlay {
+      display: none; position: fixed; inset: 0; z-index: 50;
+      background: linear-gradient(135deg, #1a0a4a 0%, #2d1b8a 40%, #534AB7 100%);
+      flex-direction: column; align-items: center; justify-content: center;
+    }
+    #loading-overlay.show { display: flex; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.2);
+      border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; }
   </style>
 </head>
 <body class="bg-gray-50 min-h-screen flex flex-col">
+
+  <!-- Loading overlay (shown when submitting step 12) -->
+  <div id="loading-overlay">
+    <div class="spinner mb-6"></div>
+    <p class="text-white text-xl font-bold mb-2">Finding your perfect destinations…</p>
+    <p class="text-white/60 text-sm">This takes a few seconds</p>
+  </div>
 
   <!-- Top bar with progress -->
   <header class="bg-white border-b border-gray-100 px-6 py-4">
@@ -112,12 +100,17 @@
           </div>
           <span class="font-bold text-sm">Wanderly</span>
         </a>
-        <span class="text-sm text-gray-400 font-medium">{{ step }} of {{ total }}</span>
+        <div class="flex items-center gap-4">
+          <span class="text-sm text-gray-400 font-medium">{{ step }} of {{ total }}</span>
+          {% if current_user.is_authenticated %}
+            <a href="/trips" class="text-sm text-gray-500 hover:text-primary font-medium transition-colors">My Trips</a>
+          {% else %}
+            <a href="/auth/login" class="text-sm text-gray-500 hover:text-primary font-medium transition-colors">Log in</a>
+          {% endif %}
+        </div>
       </div>
-      <!-- Progress bar -->
       <div class="w-full bg-gray-100 rounded-full h-2">
-        <div id="progress-fill"
-             class="bg-primary h-2 rounded-full"
+        <div id="progress-fill" class="bg-primary h-2 rounded-full"
              style="width: {{ (step / total * 100)|round|int }}%"></div>
       </div>
     </div>
@@ -138,12 +131,11 @@
           <p class="text-gray-500 mb-8">We'll use this to estimate flight costs and routes.</p>
           <div class="relative">
             <input type="text" name="origin" id="origin-input"
-                   placeholder="Type a city or airport..."
+                   placeholder="Type a city or airport…"
                    class="w-full border-2 border-gray-200 rounded-2xl px-5 py-4 text-lg focus:outline-none focus:border-primary transition-colors"
                    autocomplete="off" required>
             <div id="origin-suggestions"
-                 class="absolute z-10 w-full mt-1 bg-white rounded-2xl shadow-lg border border-gray-100 hidden">
-            </div>
+                 class="absolute z-10 w-full mt-1 bg-white rounded-2xl shadow-lg border border-gray-100 hidden"></div>
           </div>
         </div>
 
@@ -158,12 +150,9 @@
               <span id="days-display" class="text-6xl font-extrabold text-primary">7</span>
               <span class="text-2xl text-gray-400 ml-2 font-medium">days</span>
             </div>
-            <input type="range" name="days" id="days-slider"
-                   min="1" max="30" value="7"
-                   class="w-full mb-4">
+            <input type="range" name="days" id="days-slider" min="1" max="30" value="7" class="w-full mb-4">
             <div class="flex justify-between text-sm text-gray-400">
-              <span>1 day</span>
-              <span>30 days</span>
+              <span>1 day</span><span>30 days</span>
             </div>
           </div>
         </div>
@@ -179,32 +168,16 @@
               <span class="text-3xl font-bold text-gray-400">€</span>
               <span id="budget-display" class="text-6xl font-extrabold text-primary">1500</span>
             </div>
-            <input type="range" name="budget" id="budget-slider"
-                   min="200" max="5000" step="50" value="1500"
-                   class="w-full mb-6">
+            <input type="range" name="budget" id="budget-slider" min="200" max="5000" step="50" value="1500" class="w-full mb-6">
             <div class="flex justify-between text-sm text-gray-400 mb-8">
-              <span>€200</span>
-              <span>€5,000+</span>
+              <span>€200</span><span>€5,000+</span>
             </div>
-            <!-- Quick picks -->
             <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Quick pick</p>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <button type="button" onclick="setBudget(400)"
-                      class="quick-budget border-2 border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary transition-colors">
-                Under €500
-              </button>
-              <button type="button" onclick="setBudget(750)"
-                      class="quick-budget border-2 border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary transition-colors">
-                €500–1000
-              </button>
-              <button type="button" onclick="setBudget(1500)"
-                      class="quick-budget border-2 border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary transition-colors">
-                €1000–2000
-              </button>
-              <button type="button" onclick="setBudget(5000)"
-                      class="quick-budget border-2 border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary transition-colors">
-                No limit
-              </button>
+              <button type="button" onclick="setBudget(400)" class="quick-budget border-2 border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary transition-colors">Under €500</button>
+              <button type="button" onclick="setBudget(750)" class="quick-budget border-2 border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary transition-colors">€500–1000</button>
+              <button type="button" onclick="setBudget(1500)" class="quick-budget border-2 border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary transition-colors">€1000–2000</button>
+              <button type="button" onclick="setBudget(5000)" class="quick-budget border-2 border-gray-200 rounded-xl py-2.5 text-sm font-semibold text-gray-600 hover:border-primary hover:text-primary transition-colors">No limit</button>
             </div>
           </div>
         </div>
@@ -217,15 +190,11 @@
           <p class="text-gray-500 mb-8">Costs and recommendations adapt to your group size.</p>
           <input type="hidden" name="group_type" id="group_type" value="solo">
           <input type="hidden" name="travellers" id="travellers-val" value="1">
-          <!-- Number picker -->
           <div class="flex items-center gap-6 mb-8">
-            <button type="button" onclick="changeTravellers(-1)"
-                    class="w-12 h-12 rounded-full border-2 border-gray-200 text-2xl font-bold text-gray-500 hover:border-primary hover:text-primary transition-colors flex items-center justify-center">−</button>
+            <button type="button" onclick="changeTravellers(-1)" class="w-12 h-12 rounded-full border-2 border-gray-200 text-2xl font-bold text-gray-500 hover:border-primary hover:text-primary transition-colors flex items-center justify-center">−</button>
             <span id="travellers-display" class="text-4xl font-extrabold text-primary w-12 text-center">1</span>
-            <button type="button" onclick="changeTravellers(1)"
-                    class="w-12 h-12 rounded-full border-2 border-gray-200 text-2xl font-bold text-gray-500 hover:border-primary hover:text-primary transition-colors flex items-center justify-center">+</button>
+            <button type="button" onclick="changeTravellers(1)" class="w-12 h-12 rounded-full border-2 border-gray-200 text-2xl font-bold text-gray-500 hover:border-primary hover:text-primary transition-colors flex items-center justify-center">+</button>
           </div>
-          <!-- Group type cards -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {% for gtype, emoji, label in [("solo","🧍","Solo"),("couple","💑","Couple"),("family","👨‍👩‍👧","Family"),("friends","👯","Friends")] %}
             <div class="select-card rounded-2xl p-4 text-center" onclick="selectGroup('{{ gtype }}', this)">
@@ -240,28 +209,17 @@
         </div>
 
         {% elif step == 5 %}
-        <!-- Q5: Travel style -->
+        <!-- Q5: Travel style — multi-select -->
         <div class="mb-8">
           <p class="text-sm font-semibold text-primary uppercase tracking-wide mb-2">Question 5</p>
           <h2 class="text-3xl font-bold text-gray-900 mb-2">What's your travel style?</h2>
-          <p class="text-gray-500 mb-8">Pick the one that describes you best.</p>
-          <input type="hidden" name="travel_style" id="travel_style_val" value="">
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {% for style_id, emoji, label, desc in [
-              ("beach","🏖️","Beach","Sun, sand, sea"),
-              ("city","🌆","City","Urban vibes & culture"),
-              ("nature","🌿","Nature","Mountains & greenery"),
-              ("culture","🏛️","Culture","History & art"),
-              ("adventure","🧗","Adventure","Thrills & challenges")
-            ] %}
-            <div class="select-card rounded-2xl p-5" onclick="selectStyle('{{ style_id }}', this)">
-              <div class="text-3xl mb-2">{{ emoji }}</div>
-              <div class="font-bold text-gray-800 mb-1">{{ label }}</div>
-              <div class="text-xs text-gray-500">{{ desc }}</div>
-              <svg class="card-check w-4 h-4 text-primary mt-2" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-              </svg>
-            </div>
+          <p class="text-gray-500 mb-8">Pick all that apply — we'll find destinations that match every side of you.</p>
+          <div class="flex flex-wrap gap-3">
+            {% for style_id, emoji, label in [("beach","🏖️","Beach"),("city","🏙️","City"),("nature","🌿","Nature"),("culture","🏛️","Culture"),("adventure","🎒","Adventure")] %}
+            <label class="tag-pill px-5 py-3 rounded-full text-sm font-semibold text-gray-600 bg-white cursor-pointer">
+              <input type="checkbox" name="travel_style" value="{{ style_id }}" class="hidden" />
+              {{ emoji }} {{ label }}
+            </label>
             {% endfor %}
           </div>
         </div>
@@ -271,13 +229,13 @@
         <div class="mb-8">
           <p class="text-sm font-semibold text-primary uppercase tracking-wide mb-2">Question 6</p>
           <h2 class="text-3xl font-bold text-gray-900 mb-2">What pace do you prefer?</h2>
-          <p class="text-gray-500 mb-8">This shapes how we fill your days — and how many cities you'll visit.</p>
+          <p class="text-gray-500 mb-8">This shapes how we fill your days.</p>
           <input type="hidden" name="pace" id="pace_val" value="">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {% for pace_id, emoji, label, desc in [
-              ("relaxed","🌅","Relaxed","Slow mornings, one sight a day — no rushing"),
+              ("relaxed","😌","Relaxed","Slow mornings, one sight a day — no rushing"),
               ("balanced","⚖️","Balanced","A mix of sightseeing and downtime"),
-              ("packed","⚡","Packed","Every hour counts — max sights, fast pace")
+              ("packed","🔥","Packed","Every hour counts — max sights, fast pace")
             ] %}
             <div class="select-card rounded-2xl p-6" onclick="selectPace('{{ pace_id }}', this)">
               <div class="text-3xl mb-3">{{ emoji }}</div>
@@ -299,10 +257,8 @@
           <p class="text-gray-500 mb-8">Select all that apply.</p>
           <div class="flex flex-wrap gap-3">
             {% for tag in ["Seafood","Street Food","Fine Dining","Vegetarian","Local Cuisine"] %}
-            <label class="tag-pill px-5 py-3 rounded-full text-sm font-semibold text-gray-600 bg-white cursor-pointer"
-                   onclick="toggleTag(this, 'food')">
-              <input type="checkbox" name="food" value="{{ tag.lower().replace(' ','-') }}"
-                     class="hidden" />
+            <label class="tag-pill px-5 py-3 rounded-full text-sm font-semibold text-gray-600 bg-white cursor-pointer">
+              <input type="checkbox" name="food" value="{{ tag.lower().replace(' ','-') }}" class="hidden" />
               {{ tag }}
             </label>
             {% endfor %}
@@ -321,7 +277,7 @@
               ("hostel","🛌","Hostel","Social & budget-friendly"),
               ("hotel","🏨","Hotel","Comfort & service"),
               ("airbnb","🏠","Airbnb","Local & flexible"),
-              ("luxury","✨","Luxury","Five-star everything")
+              ("luxury","💎","Luxury","Five-star everything")
             ] %}
             <div class="select-card rounded-2xl p-5 text-center" onclick="selectAcc('{{ acc_id }}', this)">
               <div class="text-3xl mb-2">{{ emoji }}</div>
@@ -342,11 +298,9 @@
           <h2 class="text-3xl font-bold text-gray-900 mb-2">What activities do you love?</h2>
           <p class="text-gray-500 mb-8">Pick as many as you like.</p>
           <div class="flex flex-wrap gap-3">
-            {% for tag in ["Hiking","Museums","Nightlife","Shopping","Beaches","Temples","Wine tasting","Local markets","Food tours","Sunsets","Photography","Boat tours"] %}
-            <label class="tag-pill px-5 py-3 rounded-full text-sm font-semibold text-gray-600 bg-white cursor-pointer"
-                   onclick="toggleTag(this, 'interests')">
-              <input type="checkbox" name="interests" value="{{ tag.lower().replace(' ','-') }}"
-                     class="hidden" />
+            {% for tag in ["Hiking","Museums","Nightlife","Shopping","Beaches","Temples","Wine tasting","Local markets","Food tours","Sunsets","Photography","Boat tours","Skiing","Live music & festivals","Sports events","Spa & wellness","Cycling routes","Rooftop bars","Castles & palaces"] %}
+            <label class="tag-pill px-5 py-3 rounded-full text-sm font-semibold text-gray-600 bg-white cursor-pointer">
+              <input type="checkbox" name="interests" value="{{ tag.lower().replace(' ','-').replace('&','-') }}" class="hidden" />
               {{ tag }}
             </label>
             {% endfor %}
@@ -354,35 +308,90 @@
         </div>
 
         {% elif step == 10 %}
-        <!-- Q10: Trip mode -->
+        <!-- Q10: Travel month -->
         <div class="mb-8">
           <p class="text-sm font-semibold text-primary uppercase tracking-wide mb-2">Question 10</p>
-          <h2 class="text-3xl font-bold text-gray-900 mb-2">How do you want to travel?</h2>
-          <p class="text-gray-500 mb-8">Stay in one place or move around?</p>
-          <input type="hidden" name="trip_mode" id="trip_mode_val" value="">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div class="select-card rounded-2xl p-8" onclick="selectMode('single', this)">
-              <div class="text-5xl mb-4">🏙️</div>
-              <div class="font-bold text-xl text-gray-800 mb-2">Single destination</div>
-              <div class="text-gray-500 text-sm">Deep-dive into one city. Fewer transitions, more time to soak it all in.</div>
-              <svg class="card-check w-5 h-5 text-primary mt-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-              </svg>
-            </div>
-            <div class="select-card rounded-2xl p-8" onclick="selectMode('hopping', this)">
-              <div class="text-5xl mb-4">🗺️</div>
-              <div class="font-bold text-xl text-gray-800 mb-2">City hopping</div>
-              <div class="text-gray-500 text-sm">Visit multiple cities on a logical route. More variety, more adventure.</div>
-              <svg class="card-check w-5 h-5 text-primary mt-4" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-              </svg>
-            </div>
+          <h2 class="text-3xl font-bold text-gray-900 mb-2">When are you thinking of travelling?</h2>
+          <p class="text-gray-500 mb-8">Pick the month you're planning to go.</p>
+          <input type="hidden" name="month" id="month_val" value="">
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+            {% for num, name in [(1,"Jan"),(2,"Feb"),(3,"Mar"),(4,"Apr"),(5,"May"),(6,"Jun"),(7,"Jul"),(8,"Aug"),(9,"Sep"),(10,"Oct"),(11,"Nov"),(12,"Dec")] %}
+            <div class="month-card" onclick="selectMonth({{ num }}, this)">{{ name }}</div>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% elif step == 11 %}
+        <!-- Q11: Climate preference -->
+        <div class="mb-8">
+          <p class="text-sm font-semibold text-primary uppercase tracking-wide mb-2">Question 11</p>
+          <h2 class="text-3xl font-bold text-gray-900 mb-2">What kind of weather do you prefer?</h2>
+          <p class="text-gray-500 mb-8">Select all that you enjoy — or leave blank if you don't mind.</p>
+          <div class="flex flex-wrap gap-3">
+            {% for val, label in [("hot-sunny","☀️ Hot & sunny"),("warm-mild","🌤️ Warm & mild"),("cool-changeable","🌦️ Cool & changeable"),("cold-crisp","🌨️ Cold & crisp"),("snow-ski","🏔️ Snow & ski"),("tropical","🌴 Tropical & humid")] %}
+            <label class="tag-pill px-5 py-3 rounded-full text-sm font-semibold text-gray-600 bg-white cursor-pointer">
+              <input type="checkbox" name="climate" value="{{ val }}" class="hidden" />
+              {{ label }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% elif step == 12 %}
+        <!-- Q12: Trip vibe -->
+        <div class="mb-8">
+          <p class="text-sm font-semibold text-primary uppercase tracking-wide mb-2">Question 12</p>
+          <h2 class="text-3xl font-bold text-gray-900 mb-2">What's the vibe of this trip?</h2>
+          <p class="text-gray-500 mb-8">Pick everything that fits — even if it's a mix.</p>
+          <div class="flex flex-wrap gap-3">
+            {% for val, label in [
+              ("hidden-gems","🔍 Hidden gems"),
+              ("iconic-landmarks","🏛️ Iconic landmarks"),
+              ("total-relaxation","😌 Total relaxation"),
+              ("local-immersion","🏘️ Local immersion"),
+              ("party-nightlife","🎉 Party & nightlife"),
+              ("special-occasion","💍 Special occasion"),
+              ("active-sporty","🤸 Active & sporty"),
+              ("foodie-scene","🍽️ Foodie scene"),
+              ("romantic","🌹 Romantic getaway"),
+              ("family-fun","👨‍👩‍👧 Family fun")
+            ] %}
+            <label class="tag-pill px-5 py-3 rounded-full text-sm font-semibold text-gray-600 bg-white cursor-pointer">
+              <input type="checkbox" name="vibe" value="{{ val }}" class="hidden" />
+              {{ label }}
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% elif step == 13 %}
+        <!-- Q13: Transport style -->
+        <div class="mb-8">
+          <p class="text-sm font-semibold text-primary uppercase tracking-wide mb-2">Question 13</p>
+          <h2 class="text-3xl font-bold text-gray-900 mb-2">How do you like to get around?</h2>
+          <p class="text-gray-500 mb-8">Pick everything that appeals — we'll factor it into your trip.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            {% for val, emoji, label, desc in [
+              ("flight","✈️","Flight","Fly between cities"),
+              ("train","🚂","Train","Scenic rail journeys"),
+              ("car","🚗","Road trip","Drive & explore freely"),
+              ("cruise","🚢","Cruise","All-inclusive sailing"),
+              ("bike","🚲","Cycling","Two wheels, slow travel"),
+              ("mixed","🗺️","Mixed","A bit of everything")
+            ] %}
+            <label class="tag-pill rounded-2xl p-5 text-center bg-white cursor-pointer flex flex-col items-center gap-2">
+              <input type="checkbox" name="transport" value="{{ val }}" class="hidden" />
+              <span class="text-3xl">{{ emoji }}</span>
+              <span class="font-bold text-sm text-gray-800">{{ label }}</span>
+              <span class="text-xs text-gray-500">{{ desc }}</span>
+            </label>
+            {% endfor %}
           </div>
         </div>
 
         {% endif %}
 
-        <!-- Navigation buttons -->
+        <!-- Navigation -->
         <div class="flex items-center justify-between mt-10">
           {% if step > 1 %}
           <a href="/quiz?step={{ step - 1 }}"
@@ -397,12 +406,8 @@
           {% endif %}
 
           <button type="submit" id="next-btn"
-                  class="bg-primary text-white font-bold px-8 py-3.5 rounded-full hover:bg-primary-dark transition-colors flex items-center gap-2 shadow-lg disabled:opacity-50">
-            {% if step == total %}
-            See my results
-            {% else %}
-            Continue
-            {% endif %}
+                  class="bg-primary text-white font-bold px-8 py-3.5 rounded-full hover:bg-primary-dark transition-colors flex items-center gap-2 shadow-lg">
+            {% if step == total %}See my results{% else %}Continue{% endif %}
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
             </svg>
@@ -417,9 +422,7 @@
 const daysSlider = document.getElementById('days-slider');
 const daysDisplay = document.getElementById('days-display');
 if (daysSlider) {
-  daysSlider.addEventListener('input', () => {
-    daysDisplay.textContent = daysSlider.value;
-  });
+  daysSlider.addEventListener('input', () => { daysDisplay.textContent = daysSlider.value; });
 }
 
 // ---------- Slider: budget ----------
@@ -435,7 +438,7 @@ function setBudget(val) {
   if (!budgetSlider) return;
   budgetSlider.value = val;
   budgetDisplay.textContent = Number(val).toLocaleString();
-  document.querySelectorAll('.quick-budget').forEach(b => b.classList.remove('border-primary','text-primary','bg-primary-light'));
+  clearQuickBudget();
 }
 function clearQuickBudget() {
   document.querySelectorAll('.quick-budget').forEach(b => b.classList.remove('border-primary','text-primary','bg-primary-light'));
@@ -452,7 +455,6 @@ function selectGroup(val, el) {
   document.querySelectorAll('[onclick^="selectGroup"]').forEach(c => c.classList.remove('selected'));
   el.classList.add('selected');
   document.getElementById('group_type').value = val;
-  // Auto-set traveller count
   const defaults = { solo: 1, couple: 2, family: 4, friends: 4 };
   travellers = defaults[val] || 1;
   const d = document.getElementById('travellers-display');
@@ -461,11 +463,6 @@ function selectGroup(val, el) {
 }
 
 // ---------- Single-select cards ----------
-function selectStyle(val, el) {
-  document.querySelectorAll('[onclick^="selectStyle"]').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-  document.getElementById('travel_style_val').value = val;
-}
 function selectPace(val, el) {
   document.querySelectorAll('[onclick^="selectPace"]').forEach(c => c.classList.remove('selected'));
   el.classList.add('selected');
@@ -476,19 +473,18 @@ function selectAcc(val, el) {
   el.classList.add('selected');
   document.getElementById('accommodation_val').value = val;
 }
-function selectMode(val, el) {
-  document.querySelectorAll('[onclick^="selectMode"]').forEach(c => c.classList.remove('selected'));
+function selectMonth(val, el) {
+  document.querySelectorAll('.month-card').forEach(c => c.classList.remove('selected'));
   el.classList.add('selected');
-  document.getElementById('trip_mode_val').value = val;
+  document.getElementById('month_val').value = val;
 }
 
 // ---------- Multi-select tags ----------
-function toggleTag(labelEl, _group) {
-  // Toggle the visual class only. The browser's default label activation
-  // already flips the checkbox — doing it manually here would double-toggle
-  // it back to its original state, making the value never submit.
-  labelEl.classList.toggle('selected');
-}
+document.querySelectorAll('.tag-pill input[type="checkbox"]').forEach(function(cb) {
+  cb.addEventListener('change', function() {
+    this.closest('.tag-pill').classList.toggle('selected', this.checked);
+  });
+});
 
 // ---------- Origin autocomplete ----------
 const originInput = document.getElementById('origin-input');
@@ -526,17 +522,17 @@ document.addEventListener('click', e => {
   }
 });
 
-// ---------- Form validation ----------
+// ---------- Form validation + loading overlay ----------
 document.getElementById('quiz-form')?.addEventListener('submit', function(e) {
   const step = {{ step }};
-  if (step === 5 && !document.getElementById('travel_style_val').value) {
-    e.preventDefault(); alert('Please pick a travel style.');
-  } else if (step === 6 && !document.getElementById('pace_val').value) {
+  if (step === 6 && !document.getElementById('pace_val').value) {
     e.preventDefault(); alert('Please pick a pace.');
   } else if (step === 8 && !document.getElementById('accommodation_val').value) {
     e.preventDefault(); alert('Please pick an accommodation type.');
-  } else if (step === 10 && !document.getElementById('trip_mode_val').value) {
-    e.preventDefault(); alert('Please pick a trip mode.');
+  } else if (step === 10 && !document.getElementById('month_val').value) {
+    e.preventDefault(); alert('Please select a travel month.');
+  } else if (step === {{ total }}) {
+    document.getElementById('loading-overlay').classList.add('show');
   }
 });
 </script>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Trips — Wanderly</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { primary: '#534AB7', 'primary-dark': '#3f389a', 'primary-light': '#ede9ff' } } }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fade-up 0.5s ease both; }
+    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card-hover:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(83,74,183,0.12); }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- Nav -->
+  <header class="bg-white border-b border-gray-100 px-6 py-4">
+    <div class="max-w-4xl mx-auto flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2 text-gray-700 hover:text-primary transition-colors">
+        <div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+          </svg>
+        </div>
+        <span class="font-bold text-sm">Wanderly</span>
+      </a>
+      <div class="flex items-center gap-4">
+        <span class="text-sm text-gray-500">{{ current_user.email }}</span>
+        <a href="/auth/logout" class="text-sm text-gray-500 hover:text-primary font-medium transition-colors">Log out</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="max-w-4xl mx-auto px-6 pt-4">
+        {% for category, message in messages %}
+        <div class="bg-primary-light text-primary text-sm font-medium px-4 py-3 rounded-2xl mb-2">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="max-w-4xl mx-auto px-6 py-12">
+
+    <div class="fade-up mb-10">
+      <div class="inline-flex items-center gap-2 bg-primary-light text-primary font-semibold text-sm px-4 py-2 rounded-full mb-4">
+        ❤️ Saved trips
+      </div>
+      <h1 class="text-4xl font-extrabold text-gray-900 mb-2">My Trips</h1>
+      <p class="text-gray-500">Your saved itineraries, ready whenever you are.</p>
+    </div>
+
+    {% if not has_session and saved_trips %}
+    <div class="fade-up bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-2xl px-5 py-4 mb-6 flex items-start gap-3">
+      <span class="text-lg">⚠️</span>
+      <span>Your quiz session has expired. "View itinerary" links will take you back to the quiz — <a href="/quiz" class="font-semibold underline">retake it here</a> to regenerate an itinerary.</span>
+    </div>
+    {% endif %}
+
+    {% if saved_trips %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      {% for trip in saved_trips %}
+      <div class="fade-up bg-white rounded-3xl border border-gray-100 overflow-hidden card-hover"
+           style="animation-delay: {{ loop.index0 * 0.07 }}s">
+
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-primary to-primary-dark px-5 py-4">
+          <h2 class="text-white font-bold text-lg">{{ trip.destination_name }}</h2>
+          <p class="text-white/70 text-sm mt-0.5">
+            Saved {{ trip.saved_at.day }} {{ trip.saved_at.strftime('%b %Y') }}
+          </p>
+        </div>
+
+        <!-- Body -->
+        <div class="px-5 py-4">
+          <div class="flex flex-wrap gap-3 text-sm text-gray-500 mb-4">
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              {{ trip.answers.get('days', 7) }} days
+            </span>
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              {{ trip.answers.get('travellers', 1) }} traveller{% if trip.answers.get('travellers', 1) != 1 %}s{% endif %}
+            </span>
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              €{{ "{:,}".format(trip.answers.get('budget', 1500)) }}
+            </span>
+          </div>
+
+          <a href="/itinerary/{{ trip.destination_id }}"
+             class="block w-full text-center bg-primary hover:bg-primary-dark text-white text-sm font-bold py-3 rounded-2xl transition-colors">
+            View itinerary →
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- Empty state -->
+    <div class="fade-up text-center py-20">
+      <div class="text-6xl mb-6">🗺️</div>
+      <h2 class="text-2xl font-bold text-gray-900 mb-3">No saved trips yet</h2>
+      <p class="text-gray-500 mb-8 max-w-sm mx-auto">Complete the quiz to get personalised recommendations, then save the ones you love.</p>
+      <a href="/quiz"
+         class="inline-block bg-primary hover:bg-primary-dark text-white font-bold px-8 py-4 rounded-full transition-colors shadow-lg">
+        Plan a trip
+      </a>
+    </div>
+    {% endif %}
+
+  </main>
+</body>
+</html>
