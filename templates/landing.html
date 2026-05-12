@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wanderly — Your perfect trip, planned for you</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#534AB7',
+            'primary-dark': '#3f389a',
+            'primary-light': '#ede9ff',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .hero-gradient {
+      background: linear-gradient(135deg, #1a0a4a 0%, #2d1b8a 40%, #534AB7 100%);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(83,74,183,0.15);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+    .float-anim { animation: float 4s ease-in-out infinite; }
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-up { animation: fade-in-up 0.7s ease both; }
+    .fade-in-up-d1 { animation-delay: 0.1s; }
+    .fade-in-up-d2 { animation-delay: 0.25s; }
+    .fade-in-up-d3 { animation-delay: 0.4s; }
+    .fade-in-up-d4 { animation-delay: 0.55s; }
+  </style>
+</head>
+<body class="bg-white text-gray-900 overflow-x-hidden">
+
+  <!-- Nav -->
+  <nav class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-6 md:px-12 py-5">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center">
+        <svg class="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+        </svg>
+      </div>
+      <span class="text-white font-bold text-xl tracking-tight">Wanderly</span>
+    </div>
+    <a href="/quiz"
+       class="bg-white text-primary font-semibold text-sm px-5 py-2 rounded-full hover:bg-primary-light transition-colors">
+      Plan my trip
+    </a>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero-gradient min-h-screen flex items-center relative overflow-hidden">
+    <!-- Background blobs -->
+    <div class="absolute top-20 right-10 w-96 h-96 bg-purple-500 opacity-10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-20 left-10 w-72 h-72 bg-indigo-400 opacity-10 rounded-full blur-3xl"></div>
+
+    <!-- Floating destination badges -->
+    <div class="float-anim absolute top-32 right-16 hidden lg:block">
+      <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-white text-sm font-medium shadow-lg">
+        ✈️ Lisbon — 94% match
+      </div>
+    </div>
+    <div class="float-anim absolute bottom-48 right-24 hidden lg:block" style="animation-delay:1.5s">
+      <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-white text-sm font-medium shadow-lg">
+        🏛️ Rome — 91% match
+      </div>
+    </div>
+    <div class="float-anim absolute top-60 left-8 hidden xl:block" style="animation-delay:0.8s">
+      <div class="bg-white/15 backdrop-blur-sm border border-white/20 rounded-2xl px-4 py-3 text-white text-sm font-medium shadow-lg">
+        🌊 Santorini — 88% match
+      </div>
+    </div>
+
+    <div class="relative z-10 max-w-4xl mx-auto px-6 md:px-12 py-32 text-center">
+      <div class="fade-in-up fade-in-up-d1">
+        <span class="inline-block bg-white/15 text-white text-xs font-semibold px-4 py-1.5 rounded-full mb-6 tracking-wide uppercase">
+          Your AI travel planner
+        </span>
+      </div>
+      <h1 class="fade-in-up fade-in-up-d2 text-5xl md:text-7xl font-extrabold text-white leading-tight mb-6">
+        Your perfect trip,<br/>
+        <span class="text-purple-200">planned for you.</span>
+      </h1>
+      <p class="fade-in-up fade-in-up-d3 text-lg md:text-xl text-purple-100 max-w-2xl mx-auto mb-10 leading-relaxed">
+        Answer 10 quick questions and get a personalised European itinerary with matched destinations, day-by-day plans, and budget breakdowns.
+      </p>
+      <div class="fade-in-up fade-in-up-d4 flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="/quiz"
+           class="bg-white text-primary font-bold text-lg px-10 py-4 rounded-full hover:bg-purple-50 transition-all hover:scale-105 shadow-2xl">
+          Get started — it's free
+        </a>
+        <a href="#features"
+           class="border border-white/40 text-white font-semibold text-lg px-10 py-4 rounded-full hover:bg-white/10 transition-all">
+          See how it works
+        </a>
+      </div>
+      <p class="fade-in-up fade-in-up-d4 text-purple-300 text-sm mt-6">Takes about 2 minutes · No sign-up needed</p>
+    </div>
+
+    <!-- Wave divider -->
+    <div class="absolute bottom-0 left-0 right-0">
+      <svg viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,80 C360,20 1080,60 1440,0 L1440,80 Z" fill="white"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="py-24 px-6 md:px-12 max-w-6xl mx-auto">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">How Wanderly works</h2>
+      <p class="text-gray-500 text-lg max-w-xl mx-auto">Three smart features that turn your preferences into the trip of a lifetime.</p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8">
+
+      <!-- Feature 1 -->
+      <div class="card-hover bg-white border border-gray-100 rounded-3xl p-8 shadow-sm">
+        <div class="w-14 h-14 bg-primary-light rounded-2xl flex items-center justify-center mb-6">
+          <svg class="w-7 h-7 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-3">Smart matching</h3>
+        <p class="text-gray-500 leading-relaxed">Our engine scores 30+ European cities against your style, budget, pace, and season — so every recommendation genuinely fits.</p>
+      </div>
+
+      <!-- Feature 2 -->
+      <div class="card-hover bg-white border border-gray-100 rounded-3xl p-8 shadow-sm">
+        <div class="w-14 h-14 bg-primary-light rounded-2xl flex items-center justify-center mb-6">
+          <svg class="w-7 h-7 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-3">Day-by-day itinerary</h3>
+        <p class="text-gray-500 leading-relaxed">Get morning, afternoon, and evening plans for every day of your trip — single destination or a multi-city hopping route.</p>
+      </div>
+
+      <!-- Feature 3 -->
+      <div class="card-hover bg-white border border-gray-100 rounded-3xl p-8 shadow-sm">
+        <div class="w-14 h-14 bg-primary-light rounded-2xl flex items-center justify-center mb-6">
+          <svg class="w-7 h-7 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <h3 class="text-xl font-bold mb-3">Budget tracker</h3>
+        <p class="text-gray-500 leading-relaxed">See a full cost breakdown — flights, accommodation, food, and activities — so you always know what your trip will actually cost.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Destinations preview strip -->
+  <section class="py-16 bg-gray-50">
+    <div class="max-w-6xl mx-auto px-6 md:px-12">
+      <p class="text-center text-sm font-semibold text-gray-400 uppercase tracking-widest mb-8">30+ destinations across Europe</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        {% for city in ["Lisbon","Porto","Barcelona","Paris","Amsterdam","Rome","Prague","Budapest","Athens","Santorini","Dubrovnik","Istanbul","Edinburgh","Reykjavik","Copenhagen","Vienna","Berlin","Florence","Split","Marrakech"] %}
+        <span class="bg-white border border-gray-200 text-gray-600 text-sm px-4 py-2 rounded-full font-medium">{{ city }}</span>
+        {% endfor %}
+        <span class="bg-primary-light border border-primary/20 text-primary text-sm px-4 py-2 rounded-full font-medium">+ 10 more</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="py-24 px-6 md:px-12">
+    <div class="max-w-3xl mx-auto text-center">
+      <div class="hero-gradient rounded-3xl p-12 md:p-16 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent"></div>
+        <div class="relative z-10">
+          <h2 class="text-3xl md:text-4xl font-bold text-white mb-4">Ready to plan your next adventure?</h2>
+          <p class="text-purple-200 text-lg mb-8">Your personalised European itinerary is 10 questions away.</p>
+          <a href="/quiz"
+             class="inline-block bg-white text-primary font-bold text-lg px-10 py-4 rounded-full hover:bg-purple-50 transition-all hover:scale-105 shadow-xl">
+            Start planning now
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-gray-100 py-8 px-6 md:px-12">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 bg-primary rounded-md flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"/>
+          </svg>
+        </div>
+        <span class="font-bold text-gray-700">Wanderly</span>
+      </div>
+      <p class="text-sm text-gray-400">Built with ♥ for the love of travel</p>
+    </div>
+  </footer>
+
+</body>
+</html>
