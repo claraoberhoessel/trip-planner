@@ -95,8 +95,9 @@ Sort by match_pct descending. Return only the JSON array — no markdown, no exp
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
-                max_output_tokens=2048,
+                max_output_tokens=4096,
                 temperature=0.8,
+                thinking_config=types.ThinkingConfig(thinking_budget=0),
             ),
         )
         data = _parse_json(response.text)
@@ -181,8 +182,9 @@ Return only the JSON object — no markdown, no explanation."""
             contents=prompt,
             config=types.GenerateContentConfig(
                 response_mime_type="application/json",
-                max_output_tokens=3000,
+                max_output_tokens=6000,
                 temperature=0.7,
+                thinking_config=types.ThinkingConfig(thinking_budget=0),
             ),
         )
         data = _parse_json(response.text)
